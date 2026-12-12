@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="es" data-estilo="sereno" data-modo="oscuro" data-tema="oscuro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Laboratorio</title>
+  <meta name="theme-color" content="#1a1d18">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icono-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" id="fuentes-estilo" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Manrope:wght@400;500;600;700&display=swap">
+  <script>
+    // Aplica estilo y modo antes de pintar para que no parpadee. "negro" es el oscuro con fondo negro puro (OLED).
+    try {
+      const FUENTES = {
+        sereno: "family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Manrope:wght@400;500;600;700",
+        daylight: "family=Outfit:wght@300;400;500;600",
+        panel: "family=Space+Grotesk:wght@400;500;600;700&family=DotGothic16",
+        gatitos: "family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800",
+        tinta: "family=Montserrat:wght@500;600;700;800&family=Nunito:wght@400;600;700;800",
+      };
+      const a = JSON.parse(localStorage.getItem("laboratorio:apariencia") || "{}");
+      const raiz = document.documentElement;
+      const pedido = a.estilo || localStorage.getItem("apps:estilo");
+      const estilo = FUENTES[pedido] ? pedido : "sereno";
+      const modo = a.tema === "claro" || a.tema === "oscuro" || a.tema === "negro" ? a.tema
+        : (matchMedia("(prefers-color-scheme: light)").matches ? "claro" : "oscuro");
+      raiz.dataset.estilo = estilo;
+      raiz.dataset.modo = modo;
+      raiz.dataset.tema = modo === "claro" ? "claro" : "oscuro";
+      document.getElementById("fuentes-estilo").href = "https://fonts.googleapis.com/css2?" + FUENTES[estilo] + "&display=swap";
+      if (a.fondo) document.querySelector('meta[name="theme-color"]').setAttribute("content", a.fondo);
+      if (location.hash.startsWith("#participar=")) raiz.classList.add("modo-participante");
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="js/vendor/jspsych/jspsych.css?v=8.5.0">
+  <link rel="stylesheet" href="css/temas.css?v=0.1.0">
+  <link rel="stylesheet" href="css/base.css?v=0.1.0">
+  <link rel="stylesheet" href="css/estilos.css?v=0.1.0">
+  <link rel="stylesheet" href="css/gatitos.css?v=0.1.0">
+  <script src="js/vendor/jspsych/jspsych.js"></script>
+  <script src="js/vendor/jspsych/plugin-html-keyboard-response.js"></script>
+  <script src="js/vendor/jspsych/plugin-html-button-response.js"></script>
+  <script src="js/vendor/jspsych/plugin-instructions.js"></script>
+  <script src="js/vendor/jspsych/plugin-html-slider-response.js"></script>
+  <script src="js/vendor/jspsych/plugin-survey-text.js"></script>
+  <script src="js/vendor/jspsych/plugin-survey-likert.js"></script>
+  <script src="js/vendor/jspsych/plugin-call-function.js"></script>
+</head>
+<body>
+  <header class="barra">
+    <div class="marca">
+      <span class="marca-icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.5 9.2A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.8L14 9V3M7.5 15h9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span>
+      <span class="marca-texto">Laboratorio</span>
+    </div>
+    <nav class="pestanas" aria-label="Secciones">
+      <a href="#experimentos" data-vista="experimentos">Experimentos</a>
+      <a href="#simulador" data-vista="simulador">Simulador RW</a>
+      <a href="#resultados" data-vista="resultados">Resultados</a>
+      <a href="#disenador" data-vista="disenador">Diseñador</a>
+    </nav>
+    <div class="espaciador"></div>
+    <button id="boton-sync" class="boton fantasma estado-sync" data-estado="sin-configurar" title="Sincronización">
+      <span class="punto"></span><span class="texto">Sin conectar</span>
+    </button>
+    <button id="boton-ajustes" class="boton boton-icono" title="Ajustes" aria-label="Ajustes">⚙︎</button>
+  </header>
+
+  <main id="principal">
+    <div id="avisos"></div>
+
+    <!-- Experimentos -->
+    <section id="vista-experimentos" class="vista" hidden>
+      <div class="tarjeta destacada intro">
+        <svg class="decorado" viewBox="0 0 220 150" aria-hidden="true">
+          <g class="deco-sereno" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M40 150C80 105 125 70 205 22"/><path d="M98 98c-22-6-36-24-35-50 25 4 39 22 35 50z"/><path d="M132 72c-3-22 7-43 32-50 4 25-9 43-32 50z"/><path d="M126 106c18-14 43-14 58 4-18 14-43 14-58-4z"/></g>
+          <g class="deco-daylight"><circle cx="160" cy="46" r="24"/><path d="M40 150l56-58 36 30 42-50 66 78z"/><path d="M96 150l64-50 34 22 46-26v54z"/></g>
+          <g class="deco-panel"><circle cx="70" cy="22" r="3"/><circle cx="92" cy="22" r="3"/><circle cx="114" cy="22" r="3"/><circle cx="136" cy="22" r="3"/><circle cx="158" cy="22" r="3"/><circle cx="180" cy="22" r="3"/><circle cx="202" cy="22" r="3"/><circle cx="70" cy="42" r="3"/><circle cx="92" cy="42" r="3"/><circle cx="114" cy="42" r="3"/><circle cx="136" cy="42" r="3"/><circle cx="158" cy="42" r="3"/><circle cx="180" cy="42" r="3"/><circle cx="202" cy="42" r="3"/><circle cx="70" cy="62" r="3"/><circle cx="92" cy="62" r="3"/><circle cx="114" cy="62" r="3"/><circle cx="136" cy="62" r="3"/><circle cx="158" cy="62" r="3"/><circle cx="180" cy="62" r="3"/><circle cx="202" cy="62" r="3"/></g>
+        </svg>
+        <span class="etiqueta-destacada">Ciencia computacional del comportamiento</span>
+        <h1 class="destacada-titulo">Tu laboratorio</h1>
+        <p>Experimentos clásicos hechos con <b>jsPsych</b>, datos listos para <b>Python</b> y un simulador de <b>Rescorla-Wagner</b> que puedes ajustar a tus propias respuestas.</p>
+        <div class="botones-fila">
+          <a class="boton" href="#simulador">Abrir el simulador</a>
+          <a class="boton" href="https://airktcher27.github.io/paideia-app/" target="_blank" rel="noopener">Estudiar la línea de CBS en Paideia ↗</a>
+        </div>
+      </div>
+      <h2 class="subtitulo">Experimentos</h2>
+      <div id="lista-experimentos" class="rejilla"></div>
+      <div id="bloque-propios">
+        <h2 class="subtitulo">Diseñados por ti</h2>
+        <div id="lista-propios" class="rejilla"></div>
+      </div>
+    </section>
+
+    <!-- Preparar un experimento -->
+    <section id="vista-preparar" class="vista" hidden>
+      <a class="enlace volver" href="#experimentos">← Experimentos</a>
+      <div id="preparar"></div>
+    </section>
+
+    <!-- Una sesión -->
+    <section id="vista-sesion" class="vista" hidden>
+      <a class="enlace volver" href="#resultados">← Resultados</a>
+      <div id="sesion"></div>
+    </section>
+
+    <!-- Resultados -->
+    <section id="vista-resultados" class="vista" hidden>
+      <div class="cabeza-vista">
+        <h1>Resultados</h1>
+        <div class="espaciador"></div>
+        <select id="filtro-experimento" class="selector" aria-label="Experimento"></select>
+      </div>
+      <div id="resultados"></div>
+    </section>
+
+    <!-- Simulador -->
+    <section id="vista-simulador" class="vista" hidden>
+      <div class="cabeza-vista">
+        <h1>Rescorla-Wagner</h1>
+        <div class="espaciador"></div>
+        <select id="sim-diseno" class="selector" aria-label="Diseño clásico"></select>
+      </div>
+      <div id="simulador"></div>
+    </section>
+
+    <!-- Diseñador -->
+    <section id="vista-disenador" class="vista" hidden>
+      <div class="cabeza-vista">
+        <h1>Diseñador</h1>
+        <div class="espaciador"></div>
+        <button type="button" class="boton primario" id="boton-nuevo-diseno">+ Nuevo experimento</button>
+      </div>
+      <div id="disenador"></div>
+    </section>
+
+    <!-- Modo participante: experimento compartido por enlace -->
+    <section id="vista-participar" class="vista" hidden>
+      <div id="participar"></div>
+    </section>
+  </main>
+
+  <!-- Donde corre jsPsych, a pantalla completa -->
+  <div id="escenario" class="escenario" hidden>
+    <button type="button" class="boton salir-escenario" id="boton-salir-escenario" title="Salir sin guardar">Salir</button>
+    <div id="jspsych-destino" class="jspsych-destino"></div>
+  </div>
+
+  <dialog id="dialogo-ajustes">
+    <div class="dialogo-cuerpo">
+      <h2>Ajustes</h2>
+      <div class="ajustes-seccion">
+        <h3>Estilo</h3>
+        <div class="estilos-opciones" id="opciones-estilo"></div>
+      </div>
+      <div class="ajustes-seccion">
+        <h3>Modo <span class="sutil">(en este dispositivo)</span></h3>
+        <div class="segmentado" id="opciones-tema">
+          <button type="button" data-tema="auto">Automático</button>
+          <button type="button" data-tema="claro">Claro</button>
+          <button type="button" data-tema="oscuro">Oscuro</button>
+          <button type="button" data-tema="negro">Negro</button>
+        </div>
+      </div>
+      <div class="ajustes-seccion">
+        <h3>Experimentos</h3>
+        <label class="campo"><span>Participante por defecto</span><input type="text" id="ajuste-participante" autocomplete="off" placeholder="yo"></label>
+        <label class="casilla"><input type="checkbox" id="ajuste-pantalla-completa"> Pasar a pantalla completa al empezar</label>
+      </div>
+      <div class="ajustes-seccion">
+        <h3>Sincronización</h3>
+        <p class="info-sync" id="info-sync"></p>
+        <div class="botones-fila" id="botones-sync"></div>
+      </div>
+      <div class="ajustes-seccion">
+        <h3>Respaldo</h3>
+        <div class="botones-fila">
+          <button type="button" class="boton" id="boton-exportar">Descargar respaldo (.json)</button>
+          <label class="boton">Restaurar respaldo<input type="file" id="archivo-importar" accept=".json,application/json" hidden></label>
+        </div>
+      </div>
+      <p class="ayuda" style="margin:0">Laboratorio · versión <span id="version"></span> · jsPsych 8.5.0</p>
+    </div>
+    <div class="dialogo-pie"><button type="button" class="boton primario" data-cerrar>Listo</button></div>
+  </dialog>
+
+  <dialog id="dialogo-conectar">
+    <form method="dialog" id="form-conectar">
+      <div class="dialogo-cuerpo">
+        <h2>Conectar con GitHub</h2>
+        <div class="fila-campos">
+          <label class="campo"><span>Tu usuario de GitHub</span><input type="text" name="usuario" required autocomplete="username" autocapitalize="off" spellcheck="false" value="airktcher27"></label>
+          <label class="campo"><span>Repo de datos (privado)</span><input type="text" name="repo" required value="laboratorio-datos" autocapitalize="off" spellcheck="false"></label>
+        </div>
+        <label class="campo"><span>Token (fine-grained)</span><input type="password" name="token" required autocomplete="off" spellcheck="false">
+          <div class="ayuda">Solo con permiso <b>Contents: Read and write</b> sobre el repo de datos.</div></label>
+        <p class="ayuda">Después te pido la contraseña de cifrado.</p>
+        <p class="error-form" id="error-conectar"></p>
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="boton" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton primario" value="ok" id="boton-conectar-ok">Conectar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialogo-desbloquear">
+    <form method="dialog" id="form-desbloquear">
+      <div class="dialogo-cuerpo">
+        <h2 id="titulo-contrasena">Escribe tu contraseña de cifrado</h2>
+        <p class="info-sync" id="texto-contrasena"></p>
+        <label class="campo"><span>Contraseña</span><input type="password" name="contrasena" required autocomplete="current-password"></label>
+        <label class="campo oculto" id="repetir-contrasena"><span>Repítela</span><input type="password" name="repetir" autocomplete="new-password"></label>
+        <p class="ayuda">Queda guardada de forma protegida en este dispositivo: no se vuelve a pedir.</p>
+        <p class="error-form" id="error-desbloquear"></p>
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="boton" data-cerrar>Ahora no</button>
+        <button type="submit" class="boton primario" value="ok">Continuar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialogo-compartir">
+    <div class="dialogo-cuerpo">
+      <h2>Enlace para participantes</h2>
+      <p class="info-sync">Quien abra este enlace hace el experimento con estos ajustes y al final descarga sus datos en CSV para mandártelos. Nada se guarda en tu cuenta ni en su navegador.</p>
+      <label class="campo"><span>Enlace</span><input type="text" id="enlace-compartir" readonly></label>
+      <p class="ayuda" id="aviso-compartir"></p>
+    </div>
+    <div class="dialogo-pie">
+      <button type="button" class="boton" data-cerrar>Cerrar</button>
+      <button type="button" class="boton primario" id="boton-copiar-enlace">Copiar</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/app.js?v=0.1.0"></script>
+</body>
+</html>
