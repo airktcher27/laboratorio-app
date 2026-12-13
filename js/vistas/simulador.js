@@ -61,19 +61,19 @@ export function pintarSimulador() {
         <div id="sim-alfas"></div>
         <div class="fila-orden">
           <label class="campo campo-semilla"><span>Orden (semilla)</span><input type="number" id="sim-semilla" value="${sim.semilla}" min="1" step="1"></label>
-          <button type="button" class="boton" id="sim-otro-orden">Otro orden</button>
+          <button type="button" class="boton mv-presiona" id="sim-otro-orden">Otro orden</button>
         </div>
         <label class="casilla"><input type="checkbox" id="sim-comparar" ${sim.comparar ? "checked" : ""}> Dejar la corrida anterior punteada para comparar</label>
-        <button type="button" class="boton fantasma" id="sim-fijar">Fijar esta corrida como referencia</button>
+        <button type="button" class="boton mv-presiona fantasma" id="sim-fijar">Fijar esta corrida como referencia</button>
       </div>
       <div class="sim-salida">
         <div id="sim-grafico"></div>
         <div id="sim-tablas"></div>
         <div id="sim-explica"></div>
         <div class="botones-fila">
-          <button type="button" class="boton" id="sim-csv">Ensayos (CSV)</button>
-          <button type="button" class="boton" id="sim-python">Código Python</button>
-          <button type="button" class="boton primario" id="sim-guardar">Guardar simulación</button>
+          <button type="button" class="boton mv-presiona" id="sim-csv">Ensayos (CSV)</button>
+          <button type="button" class="boton mv-presiona" id="sim-python">Código Python</button>
+          <button type="button" class="boton mv-presiona primario" id="sim-guardar">Guardar simulación</button>
         </div>
         <div id="sim-python-caja"></div>
         <div id="sim-guardadas"></div>
@@ -269,7 +269,7 @@ function mostrarPython() {
   const caja = $("#sim-python-caja");
   if (caja.innerHTML) { caja.innerHTML = ""; return; }
   caja.innerHTML = `<div class="tarjeta codigo-caja">
-    <div class="botones-fila"><button type="button" class="boton" id="py-copiar">Copiar</button><button type="button" class="boton" id="py-bajar">Descargar .py</button></div>
+    <div class="botones-fila"><button type="button" class="boton mv-presiona" id="py-copiar">Copiar</button><button type="button" class="boton mv-presiona" id="py-bajar">Descargar .py</button></div>
     <pre class="codigo"><code>${escapar(codigo)}</code></pre></div>`;
   $("#py-copiar").onclick = async () => { try { await navigator.clipboard.writeText(codigo); ganchos.toast("Código copiado"); } catch { ganchos.toast("No se pudo copiar; usa Descargar"); } };
   $("#py-bajar").onclick = () => descargar("rescorla_wagner_sim.py", codigo, "text/x-python;charset=utf-8");
@@ -291,9 +291,9 @@ function pintarGuardadas() {
   const caja = $("#sim-guardadas");
   if (!caja) return;
   caja.innerHTML = lista.length ? `<h2 class="subtitulo">Guardadas</h2><ul class="lista-simple">${lista.map((m) => `
-    <li><button type="button" class="enlace" data-cargar="${escapar(m.id)}">${escapar(m.nombre)}</button>
+    <li class="mv-aparece"><button type="button" class="enlace" data-cargar="${escapar(m.id)}">${escapar(m.nombre)}</button>
       <span class="sutil">${escapar(fechaCorta(m.fecha))}</span>
-      <button type="button" class="boton fantasma boton-chico" data-borrar="${escapar(m.id)}" aria-label="Borrar">Borrar</button></li>`).join("")}</ul>` : "";
+      <button type="button" class="boton mv-presiona fantasma boton-chico" data-borrar="${escapar(m.id)}" aria-label="Borrar">Borrar</button></li>`).join("")}</ul>` : "";
   caja.onclick = (e) => {
     const c = e.target.closest("[data-cargar]");
     const b = e.target.closest("[data-borrar]");
@@ -324,7 +324,7 @@ function pintarAjuste() {
     <h2 class="subtitulo">Ajustar el modelo a tus respuestas</h2>
     ${sesiones.length ? `<p>Elige una sesión de la tarea de alergias. El modelo busca las tasas de aprendizaje que mejor reproducen tus juicios.</p>
       <div class="botones-fila"><select class="selector" id="ajuste-sesion">${sesiones.map((s) => `<option value="${escapar(s.id)}">${escapar(fechaCorta(s.fecha))} · ${escapar(s.parametros?.diseno || "")}${s.participante ? " · " + escapar(s.participante) : ""}</option>`).join("")}</select>
-      <button type="button" class="boton primario" id="ajuste-correr">Ajustar</button></div>
+      <button type="button" class="boton mv-presiona primario" id="ajuste-correr">Ajustar</button></div>
       <div id="ajuste-resultado"></div>`
       : `<p>Haz la tarea de <a class="enlace" href="#preparar/alergias">Alergias</a>: das un juicio en cada ensayo y aquí el modelo se ajusta a tus respuestas.</p>`}
   </div>`;

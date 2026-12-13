@@ -82,7 +82,7 @@ export function histograma(valores, { bins = 15, etiquetaX = "", alto = 200 } = 
   }
   cuentas.forEach((c, i) => {
     const h = (c / top) * (H - m.a - m.b);
-    svg += `<rect x="${m.i + i * bw + 1}" y="${H - m.b - h}" width="${Math.max(1, bw - 2)}" height="${h}" rx="3" fill="var(--serie-1)" opacity="0.85"/>`;
+    svg += `<rect class="mv-llena" x="${m.i + i * bw + 1}" y="${H - m.b - h}" width="${Math.max(1, bw - 2)}" height="${h}" rx="3" fill="var(--serie-1)" opacity="0.85"/>`;
   });
   for (const t of marcas(min, max, 6).filter((t) => t >= min && t <= max)) {
     const x = m.i + ((t - min) / (max - min || 1)) * (W - m.i - m.d);

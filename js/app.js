@@ -1,6 +1,6 @@
 // Laboratorio · arranque, datos, sincronización, ajustes y navegación entre vistas.
 import { VERSION, estado, ganchos, $, $$, escapar, clonar, descargar, fechaArchivo } from "./estado.js";
-import { aplicarApariencia, estiloCompartido, temaDispositivo, guardarTema, opcionesEstilo } from "./apariencia.js";
+import { aplicarApariencia, estiloCompartido, temaDispositivo, guardarTema, opcionesEstilo } from "./estilos-app.js";
 
 // Un enlace de participante corre aparte: sin cuenta, sin sincronizar y sin guardar nada.
 if (location.hash.startsWith("#participar=")) {
@@ -63,6 +63,8 @@ async function iniciarApp() {
   ganchos.toast = mostrarToast;
 
   matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => aplicarApariencia(estado.datos.ajustes.estilo));
+  // El tono de Sobrio cambia el color de fondo: se actualiza el color de la barra del sistema.
+  document.addEventListener("apariencia:cambio", () => aplicarApariencia(estado.datos.ajustes.estilo));
 
   // ---------- navegación ----------
   const VISTAS = ["experimentos", "preparar", "sesion", "resultados", "simulador", "disenador"];
@@ -87,13 +89,23 @@ async function iniciarApp() {
     else if (vista === "disenador") vDis.pintarDisenador(id);
   }
   let vistaAnterior = null;
+  // Orden de las pestañas, para que el cambio de vista se deslice hacia el lado correcto.
+  const ORDEN = { experimentos: 0, preparar: 0.5, simulador: 1, resultados: 2, sesion: 2.5, disenador: 3 };
   window.addEventListener("hashchange", () => {
     if (hayExperimentoEnCurso()) return;
     const r = ruta();
-    pintar();
     const clave = r.vista + "/" + (r.id || "");
-    if (clave !== vistaAnterior) window.scrollTo({ top: 0 });
+    const nueva = clave !== vistaAnterior;
+    const antes = (vistaAnterior || "experimentos/").split("/")[0];
     vistaAnterior = clave;
+    const cambio = () => {
+      pintar();
+      if (nueva) window.scrollTo({ top: 0 });
+    };
+    // Solo las pantallas de la app se animan; dentro de un experimento nunca hay movimiento.
+    if (window.Movimiento && nueva) {
+      Movimiento.transicion(cambio, { direccion: (ORDEN[r.vista] ?? 0) < (ORDEN[antes] ?? 0) ? "atras" : "adelante" });
+    } else cambio();
   });
 
   // ---------- estado de sincronización ----------
@@ -106,23 +118,38 @@ async function iniciarApp() {
     [ESTADOS.ERROR]: "Error",
     [ESTADOS.SIN_CONEXION]: "Sin conexión",
   };
+  const CHECK_SYNC = `<svg class="check-sync" viewBox="0 0 12 12" aria-hidden="true"><path class="mv-trazo" pathLength="1" d="M2.2 6.4l2.4 2.3 5.2-5.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   function pintarEstadoSync(e, mensaje) {
     const b = $("#boton-sync");
+    // Al quedar sincronizado, el punto se vuelve un check que se dibuja (solo al cambiar de estado).
+    if (b.dataset.estado !== e) {
+      const punto = $(".punto", b);
+      if (e === ESTADOS.SINCRONIZADO) punto.innerHTML = CHECK_SYNC;
+      else punto.textContent = "";
+    }
     b.dataset.estado = e;
     $(".texto", b).textContent = TEXTO_SYNC[e] || e;
     b.title = mensaje || TEXTO_SYNC[e] || "";
     const avisos = $("#avisos");
+    let html = "";
     if (e === ESTADOS.ERROR) {
-      avisos.innerHTML = `<div class="aviso alerta"><p><b>No se pudo sincronizar.</b> ${escapar(mensaje)} Tus datos siguen guardados en este dispositivo.</p>
-        <button class="boton" data-accion-app="reintentar">Reintentar</button></div>`;
+      html = `<div class="aviso alerta mv-aviso"><p><b>No se pudo sincronizar.</b> ${escapar(mensaje)} Tus datos siguen guardados en este dispositivo.</p>
+        <button class="boton mv-presiona" data-accion-app="reintentar">Reintentar</button></div>`;
     } else if (e === ESTADOS.BLOQUEADO) {
-      avisos.innerHTML = `<div class="aviso alerta"><p>${escapar(mensaje || "Escribe tu contraseña de cifrado para sincronizar en este dispositivo.")}</p>
-        <button class="boton primario" data-accion-app="desbloquear">Escribir contraseña</button></div>`;
+      html = `<div class="aviso alerta mv-aviso"><p>${escapar(mensaje || "Escribe tu contraseña de cifrado para sincronizar en este dispositivo.")}</p>
+        <button class="boton mv-presiona primario" data-accion-app="desbloquear">Escribir contraseña</button></div>`;
     } else if (e === ESTADOS.SIN_CONFIGURAR && !estado.datos.ajustes.avisoSyncOculto) {
-      avisos.innerHTML = `<div class="aviso"><p>Tus sesiones y simulaciones están guardadas solo en este dispositivo. Conecta tu repo privado <code>laboratorio-datos</code> para tenerlas también en el PC o el celular.</p>
-        <button class="boton primario" data-accion-app="conectar">Conectar</button>
-        <button class="boton fantasma" data-accion-app="ocultar-aviso-sync">Después</button></div>`;
-    } else avisos.innerHTML = "";
+      html = `<div class="aviso mv-aviso"><p>Tus sesiones y simulaciones están guardadas solo en este dispositivo. Conecta tu repo privado <code>laboratorio-datos</code> para tenerlas también en el PC o el celular.</p>
+        <button class="boton mv-presiona primario" data-accion-app="conectar">Conectar</button>
+        <button class="boton mv-presiona fantasma" data-accion-app="ocultar-aviso-sync">Después</button></div>`;
+    }
+    // Solo se repinta si el aviso cambió, para que no vuelva a entrar en cada sincronización.
+    if (avisos.dataset.html !== html) {
+      const viejo = avisos.firstElementChild;
+      avisos.dataset.html = html;
+      if (!html && viejo && window.Movimiento) Movimiento.quitar(viejo);
+      else avisos.innerHTML = html;
+    }
     if ($("#dialogo-ajustes").open) pintarAjustesSync();
   }
 
@@ -131,13 +158,13 @@ async function iniciarApp() {
   function mostrarToast(texto, { deshacer = null } = {}) {
     document.querySelector(".toast")?.remove();
     const t = document.createElement("div");
-    t.className = "toast";
+    t.className = "toast mv-aviso";
     t.setAttribute("role", "status");
     t.innerHTML = `<span>${escapar(texto)}</span>${deshacer ? `<button>Deshacer</button>` : ""}`;
     if (deshacer) $("button", t).onclick = () => { deshacer(); t.remove(); };
     (document.querySelector("dialog[open]") || document.body).append(t);
     clearTimeout(temporizadorToast);
-    temporizadorToast = setTimeout(() => t.remove(), deshacer ? 6000 : 3500);
+    temporizadorToast = setTimeout(() => (window.Movimiento ? Movimiento.quitar(t) : t.remove()), deshacer ? 6000 : 3500);
   }
 
   // ---------- clics generales ----------
@@ -150,7 +177,15 @@ async function iniciarApp() {
         case "olvidar-clave":
           if (confirm("¿Olvidar la contraseña en este dispositivo? Se pedirá otra vez al sincronizar.")) sync.olvidarContrasena();
           break;
-        case "ocultar-aviso-sync": estado.datos.ajustes.avisoSyncOculto = true; guardar(); $("#avisos").innerHTML = ""; break;
+        case "ocultar-aviso-sync": {
+          estado.datos.ajustes.avisoSyncOculto = true;
+          guardar();
+          const av = $("#avisos");
+          av.dataset.html = "";
+          if (av.firstElementChild && window.Movimiento) Movimiento.quitar(av.firstElementChild);
+          else av.innerHTML = "";
+          break;
+        }
         case "desconectar":
           if (confirm("¿Desconectar este dispositivo de GitHub? Tus datos siguen aquí y en GitHub; solo deja de sincronizar.")) sync.desconectar();
           break;
@@ -184,19 +219,28 @@ async function iniciarApp() {
   function pintarAjustesApariencia() {
     for (const b of $("#opciones-tema").children) b.setAttribute("aria-pressed", String(b.dataset.tema === temaDispositivo()));
     $("#opciones-estilo").innerHTML = opcionesEstilo(estado.datos.ajustes.estilo);
+    $("#seccion-tono").hidden = estado.datos.ajustes.estilo !== "sobrio";
+    if (window.Apariencia) {
+      Apariencia.pintarTonos($("#opciones-tono"));
+      Apariencia.pintarMovimiento($("#opciones-movimiento"));
+    }
   }
+  // Cambio de estilo o modo en círculo desde el botón tocado (efecto 11), si hay movimiento.
+  const conCirculo = (evento, cambio) => (window.Movimiento ? Movimiento.cambiarTema(evento, cambio) : cambio());
   $("#opciones-estilo").addEventListener("click", (e) => {
     const b = e.target.closest("[data-estilo]");
     if (!b) return;
-    estado.datos.ajustes.estilo = aplicarApariencia(b.dataset.estilo);
-    guardar();
-    pintarAjustesApariencia();
+    conCirculo(e, () => {
+      estado.datos.ajustes.estilo = aplicarApariencia(b.dataset.estilo);
+      guardar();
+      pintarAjustesApariencia();
+    });
   });
   $("#opciones-tema").addEventListener("click", (e) => {
     const b = e.target.closest("[data-tema]");
     if (!b) return;
     guardarTema(b.dataset.tema);
-    aplicarApariencia(estado.datos.ajustes.estilo);
+    conCirculo(e, () => aplicarApariencia(estado.datos.ajustes.estilo));
     pintarAjustesApariencia();
   });
   $("#ajuste-participante").addEventListener("change", (e) => {
@@ -214,17 +258,17 @@ async function iniciarApp() {
     const botones = $("#botones-sync");
     if (!c) {
       info.textContent = "No está conectado. Tus datos viven solo en este dispositivo.";
-      botones.innerHTML = `<button class="boton primario" data-accion-app="conectar">Conectar con GitHub</button>`;
+      botones.innerHTML = `<button class="boton mv-presiona primario" data-accion-app="conectar">Conectar con GitHub</button>`;
       return;
     }
     const cuandoSync = sync.ultimaSincronizacion ? new Date(sync.ultimaSincronizacion).toLocaleString("es-CO") : "aún no";
     info.innerHTML = `Conectado a <code>${escapar(c.usuario)}/${escapar(c.repo)}</code> · ${escapar(TEXTO_SYNC[sync.estado])} · última revisión: ${escapar(cuandoSync)}`;
     botones.innerHTML = `
-      <button class="boton" data-accion-app="sincronizar-ya">Sincronizar ahora</button>
-      ${sync.estado === ESTADOS.BLOQUEADO ? `<button class="boton" data-accion-app="desbloquear">Escribir contraseña</button>` : ""}
-      <button class="boton" data-accion-app="conectar">Cambiar conexión</button>
-      <button class="boton" data-accion-app="olvidar-clave">Olvidar contraseña aquí</button>
-      <button class="boton peligro" data-accion-app="desconectar">Desconectar</button>`;
+      <button class="boton mv-presiona" data-accion-app="sincronizar-ya">Sincronizar ahora</button>
+      ${sync.estado === ESTADOS.BLOQUEADO ? `<button class="boton mv-presiona" data-accion-app="desbloquear">Escribir contraseña</button>` : ""}
+      <button class="boton mv-presiona" data-accion-app="conectar">Cambiar conexión</button>
+      <button class="boton mv-presiona" data-accion-app="olvidar-clave">Olvidar contraseña aquí</button>
+      <button class="boton mv-presiona peligro" data-accion-app="desconectar">Desconectar</button>`;
   }
 
   // ---------- conectar / contraseña ----------

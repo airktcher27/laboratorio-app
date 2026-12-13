@@ -20,26 +20,31 @@
         panel: "family=Space+Grotesk:wght@400;500;600;700&family=DotGothic16",
         gatitos: "family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800",
         tinta: "family=Montserrat:wght@500;600;700;800&family=Nunito:wght@400;600;700;800",
+        sobrio: "",
       };
       const a = JSON.parse(localStorage.getItem("laboratorio:apariencia") || "{}");
       const raiz = document.documentElement;
       const pedido = a.estilo || localStorage.getItem("apps:estilo");
-      const estilo = FUENTES[pedido] ? pedido : "sereno";
+      const estilo = pedido in FUENTES ? pedido : "sereno";
       const modo = a.tema === "claro" || a.tema === "oscuro" || a.tema === "negro" ? a.tema
         : (matchMedia("(prefers-color-scheme: light)").matches ? "claro" : "oscuro");
       raiz.dataset.estilo = estilo;
       raiz.dataset.modo = modo;
       raiz.dataset.tema = modo === "claro" ? "claro" : "oscuro";
-      document.getElementById("fuentes-estilo").href = "https://fonts.googleapis.com/css2?" + FUENTES[estilo] + "&display=swap";
+      const enlace = document.getElementById("fuentes-estilo");
+      if (FUENTES[estilo]) enlace.href = "https://fonts.googleapis.com/css2?" + FUENTES[estilo] + "&display=swap"; else enlace.removeAttribute("href");
       if (a.fondo) document.querySelector('meta[name="theme-color"]').setAttribute("content", a.fondo);
       if (location.hash.startsWith("#participar=")) raiz.classList.add("modo-participante");
     } catch {}
   </script>
+  <script src="js/apariencia.js?v=0.2.0"></script>
   <link rel="stylesheet" href="js/vendor/jspsych/jspsych.css?v=8.5.0">
-  <link rel="stylesheet" href="css/temas.css?v=0.1.0">
-  <link rel="stylesheet" href="css/base.css?v=0.1.0">
-  <link rel="stylesheet" href="css/estilos.css?v=0.1.0">
-  <link rel="stylesheet" href="css/gatitos.css?v=0.1.0">
+  <link rel="stylesheet" href="css/temas.css?v=0.2.0">
+  <link rel="stylesheet" href="css/fuentes-sobrio.css?v=0.2.0">
+  <link rel="stylesheet" href="css/movimiento.css?v=0.2.0">
+  <link rel="stylesheet" href="css/base.css?v=0.2.0">
+  <link rel="stylesheet" href="css/estilos.css?v=0.2.0">
+  <link rel="stylesheet" href="css/gatitos.css?v=0.2.0">
   <script src="js/vendor/jspsych/jspsych.js"></script>
   <script src="js/vendor/jspsych/plugin-html-keyboard-response.js"></script>
   <script src="js/vendor/jspsych/plugin-html-button-response.js"></script>
@@ -48,9 +53,10 @@
   <script src="js/vendor/jspsych/plugin-survey-text.js"></script>
   <script src="js/vendor/jspsych/plugin-survey-likert.js"></script>
   <script src="js/vendor/jspsych/plugin-call-function.js"></script>
+  <script src="js/movimiento.js?v=0.2.0" defer></script>
 </head>
 <body>
-  <header class="barra">
+  <header class="barra mv-vt-cabecera">
     <div class="marca">
       <span class="marca-icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.5 9.2A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.8L14 9V3M7.5 15h9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span>
       <span class="marca-texto">Laboratorio</span>
@@ -62,10 +68,10 @@
       <a href="#disenador" data-vista="disenador">Diseñador</a>
     </nav>
     <div class="espaciador"></div>
-    <button id="boton-sync" class="boton fantasma estado-sync" data-estado="sin-configurar" title="Sincronización">
+    <button id="boton-sync" class="boton mv-presiona fantasma estado-sync" data-estado="sin-configurar" title="Sincronización">
       <span class="punto"></span><span class="texto">Sin conectar</span>
     </button>
-    <button id="boton-ajustes" class="boton boton-icono" title="Ajustes" aria-label="Ajustes">⚙︎</button>
+    <button id="boton-ajustes" class="boton mv-presiona boton-icono" title="Ajustes" aria-label="Ajustes">⚙︎</button>
   </header>
 
   <main id="principal">
@@ -73,7 +79,7 @@
 
     <!-- Experimentos -->
     <section id="vista-experimentos" class="vista" hidden>
-      <div class="tarjeta destacada intro">
+      <div class="tarjeta destacada intro mv-entra" style="--i:0">
         <svg class="decorado" viewBox="0 0 220 150" aria-hidden="true">
           <g class="deco-sereno" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M40 150C80 105 125 70 205 22"/><path d="M98 98c-22-6-36-24-35-50 25 4 39 22 35 50z"/><path d="M132 72c-3-22 7-43 32-50 4 25-9 43-32 50z"/><path d="M126 106c18-14 43-14 58 4-18 14-43 14-58-4z"/></g>
           <g class="deco-daylight"><circle cx="160" cy="46" r="24"/><path d="M40 150l56-58 36 30 42-50 66 78z"/><path d="M96 150l64-50 34 22 46-26v54z"/></g>
@@ -83,8 +89,8 @@
         <h1 class="destacada-titulo">Tu laboratorio</h1>
         <p>Experimentos clásicos hechos con <b>jsPsych</b>, datos listos para <b>Python</b> y un simulador de <b>Rescorla-Wagner</b> que puedes ajustar a tus propias respuestas.</p>
         <div class="botones-fila">
-          <a class="boton" href="#simulador">Abrir el simulador</a>
-          <a class="boton" href="https://airktcher27.github.io/paideia-app/" target="_blank" rel="noopener">Estudiar la línea de CBS en Paideia ↗</a>
+          <a class="boton mv-presiona" href="#simulador">Abrir el simulador</a>
+          <a class="boton mv-presiona" href="https://airktcher27.github.io/paideia-app/" target="_blank" rel="noopener">Estudiar la línea de CBS en Paideia ↗</a>
         </div>
       </div>
       <h2 class="subtitulo">Experimentos</h2>
@@ -132,7 +138,7 @@
       <div class="cabeza-vista">
         <h1>Diseñador</h1>
         <div class="espaciador"></div>
-        <button type="button" class="boton primario" id="boton-nuevo-diseno">+ Nuevo experimento</button>
+        <button type="button" class="boton mv-presiona primario" id="boton-nuevo-diseno">+ Nuevo experimento</button>
       </div>
       <div id="disenador"></div>
     </section>
@@ -143,13 +149,15 @@
     </section>
   </main>
 
+  <button class="mv-arriba" type="button" aria-label="Volver arriba">↑</button>
+
   <!-- Donde corre jsPsych, a pantalla completa -->
   <div id="escenario" class="escenario" hidden>
     <button type="button" class="boton salir-escenario" id="boton-salir-escenario" title="Salir sin guardar">Salir</button>
     <div id="jspsych-destino" class="jspsych-destino"></div>
   </div>
 
-  <dialog id="dialogo-ajustes">
+  <dialog id="dialogo-ajustes" class="mv-dialogo">
     <div class="dialogo-cuerpo">
       <h2>Ajustes</h2>
       <div class="ajustes-seccion">
@@ -165,6 +173,15 @@
           <button type="button" data-tema="negro">Negro</button>
         </div>
       </div>
+      <div class="ajustes-seccion" id="seccion-tono" hidden>
+        <h3>Tono <span class="sutil">(de Sobrio, en todas tus apps)</span></h3>
+        <div id="opciones-tono"></div>
+      </div>
+      <div class="ajustes-seccion">
+        <h3>Movimiento</h3>
+        <div id="opciones-movimiento"></div>
+        <p class="ap-ayuda">Suave deja solo fundidos. Apagado quita todo el movimiento en todas tus apps de este equipo. Dentro de los experimentos nunca hay movimiento.</p>
+      </div>
       <div class="ajustes-seccion">
         <h3>Experimentos</h3>
         <label class="campo"><span>Participante por defecto</span><input type="text" id="ajuste-participante" autocomplete="off" placeholder="yo"></label>
@@ -178,16 +195,16 @@
       <div class="ajustes-seccion">
         <h3>Respaldo</h3>
         <div class="botones-fila">
-          <button type="button" class="boton" id="boton-exportar">Descargar respaldo (.json)</button>
-          <label class="boton">Restaurar respaldo<input type="file" id="archivo-importar" accept=".json,application/json" hidden></label>
+          <button type="button" class="boton mv-presiona" id="boton-exportar">Descargar respaldo (.json)</button>
+          <label class="boton mv-presiona">Restaurar respaldo<input type="file" id="archivo-importar" accept=".json,application/json" hidden></label>
         </div>
       </div>
       <p class="ayuda" style="margin:0">Laboratorio · versión <span id="version"></span> · jsPsych 8.5.0</p>
     </div>
-    <div class="dialogo-pie"><button type="button" class="boton primario" data-cerrar>Listo</button></div>
+    <div class="dialogo-pie"><button type="button" class="boton mv-presiona primario" data-cerrar>Listo</button></div>
   </dialog>
 
-  <dialog id="dialogo-conectar">
+  <dialog id="dialogo-conectar" class="mv-dialogo">
     <form method="dialog" id="form-conectar">
       <div class="dialogo-cuerpo">
         <h2>Conectar con GitHub</h2>
@@ -201,13 +218,13 @@
         <p class="error-form" id="error-conectar"></p>
       </div>
       <div class="dialogo-pie">
-        <button type="button" class="boton" data-cerrar>Cancelar</button>
-        <button type="submit" class="boton primario" value="ok" id="boton-conectar-ok">Conectar</button>
+        <button type="button" class="boton mv-presiona" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton mv-presiona primario" value="ok" id="boton-conectar-ok">Conectar</button>
       </div>
     </form>
   </dialog>
 
-  <dialog id="dialogo-desbloquear">
+  <dialog id="dialogo-desbloquear" class="mv-dialogo">
     <form method="dialog" id="form-desbloquear">
       <div class="dialogo-cuerpo">
         <h2 id="titulo-contrasena">Escribe tu contraseña de cifrado</h2>
@@ -218,13 +235,13 @@
         <p class="error-form" id="error-desbloquear"></p>
       </div>
       <div class="dialogo-pie">
-        <button type="button" class="boton" data-cerrar>Ahora no</button>
-        <button type="submit" class="boton primario" value="ok">Continuar</button>
+        <button type="button" class="boton mv-presiona" data-cerrar>Ahora no</button>
+        <button type="submit" class="boton mv-presiona primario" value="ok">Continuar</button>
       </div>
     </form>
   </dialog>
 
-  <dialog id="dialogo-compartir">
+  <dialog id="dialogo-compartir" class="mv-dialogo">
     <div class="dialogo-cuerpo">
       <h2>Enlace para participantes</h2>
       <p class="info-sync">Quien abra este enlace hace el experimento con estos ajustes y al final descarga sus datos en CSV para mandártelos. Nada se guarda en tu cuenta ni en su navegador.</p>
@@ -232,11 +249,11 @@
       <p class="ayuda" id="aviso-compartir"></p>
     </div>
     <div class="dialogo-pie">
-      <button type="button" class="boton" data-cerrar>Cerrar</button>
-      <button type="button" class="boton primario" id="boton-copiar-enlace">Copiar</button>
+      <button type="button" class="boton mv-presiona" data-cerrar>Cerrar</button>
+      <button type="button" class="boton mv-presiona primario" id="boton-copiar-enlace">Copiar</button>
     </div>
   </dialog>
 
-  <script type="module" src="js/app.js?v=0.1.0"></script>
+  <script type="module" src="js/app.js?v=0.2.0"></script>
 </body>
 </html>

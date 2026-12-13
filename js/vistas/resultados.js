@@ -43,14 +43,14 @@ export function pintarResultados() {
       <thead><tr><th>Fecha</th>${filtro ? "" : "<th>Experimento</th>"}<th>Participante</th><th>Medida principal</th></tr></thead>
       <tbody>${lista.map((s) => {
         const m = principal(s);
-        return `<tr data-sesion="${escapar(s.id)}" tabindex="0"><td>${escapar(fechaCorta(s.fecha))}</td>${filtro ? "" : `<td>${escapar(nombreExperimento(s.experimento, s.nombre))}</td>`}
+        return `<tr class="mv-aparece" data-sesion="${escapar(s.id)}" tabindex="0"><td>${escapar(fechaCorta(s.fecha))}</td>${filtro ? "" : `<td>${escapar(nombreExperimento(s.experimento, s.nombre))}</td>`}
           <td>${escapar(s.participante || "—")}</td><td>${m ? `${escapar(formatoValor(m))} <span class="sutil">${escapar(m.nombre)}</span>` : "—"}</td></tr>`;
       }).join("")}</tbody>
     </table></div>
     <div class="botones-fila">
-      <button class="boton primario" id="csv-ensayos">Ensayos (CSV)</button>
-      <button class="boton" id="csv-resumen">Una fila por sesión (CSV)</button>
-      <a class="boton" href="python/analizar.py" download>Script de Python</a>
+      <button class="boton mv-presiona primario" id="csv-ensayos">Ensayos (CSV)</button>
+      <button class="boton mv-presiona" id="csv-resumen">Una fila por sesión (CSV)</button>
+      <a class="boton mv-presiona" href="python/analizar.py" download>Script de Python</a>
     </div>
     <p class="ayuda">${lista.length} ${lista.length === 1 ? "sesión" : "sesiones"}. El CSV de ensayos está en formato largo (una fila por ensayo): en Python, <code>pd.read_csv("archivo.csv")</code> y listo. El script hace los resúmenes y gráficos de cada prueba.</p>`;
 

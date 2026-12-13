@@ -54,7 +54,7 @@ function panelAjuste(s) {
   return `<div class="tarjeta panel-ajuste" id="panel-ajuste">
     <h2 class="subtitulo">¿Aprendiste como Rescorla-Wagner?</h2>
     <p>Busca las tasas de aprendizaje con las que el modelo reproduce mejor tus juicios: <b>a⁺ = α·β⁺</b> (cuando hubo alergia) y <b>a⁻ = α·β⁻</b> (cuando no).</p>
-    <button class="boton primario" id="boton-ajustar">Ajustar el modelo</button>
+    <button class="boton mv-presiona primario" id="boton-ajustar">Ajustar el modelo</button>
     <div id="resultado-ajuste"></div>
   </div>`;
 }
@@ -101,10 +101,10 @@ export function pintarSesion(id) {
     <h2 class="subtitulo">Parámetros</h2>
     <p class="parametros-sesion">${Object.entries(s.parametros || {}).map(([k, v]) => `<span class="chip">${escapar(k)}: ${escapar(v)}</span>`).join(" ") || "—"}</p>
     <div class="botones-fila">
-      <button class="boton primario" id="bajar-csv">Descargar ensayos (CSV)</button>
-      <button class="boton" id="bajar-json">JSON</button>
-      ${exp ? `<a class="boton" href="#preparar/${encodeURIComponent(s.experimento)}">Repetir</a>` : ""}
-      <button class="boton peligro" id="borrar-sesion">Borrar sesión</button>
+      <button class="boton mv-presiona primario" id="bajar-csv">Descargar ensayos (CSV)</button>
+      <button class="boton mv-presiona" id="bajar-json">JSON</button>
+      ${exp ? `<a class="boton mv-presiona" href="#preparar/${encodeURIComponent(s.experimento)}">Repetir</a>` : ""}
+      <button class="boton mv-presiona peligro" id="borrar-sesion">Borrar sesión</button>
     </div>`;
   const base = `${nombreArchivo(s.nombre)}-${fechaArchivo(s.fecha)}`;
   $("#bajar-csv").onclick = () => descargar(`${base}.csv`, ensayosCSV([s]), "text/csv;charset=utf-8");

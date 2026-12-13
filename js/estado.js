@@ -1,6 +1,6 @@
 // Estado compartido entre las vistas y utilidades pequeñas.
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.2.0";
 
 export const estado = {
   datos: null, // { esquema, ajustes, sesiones, disenos, simulaciones }

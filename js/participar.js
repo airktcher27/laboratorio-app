@@ -1,7 +1,7 @@
 // Modo participante: alguien abre un enlace, hace el experimento y descarga sus datos.
 // No usa la cuenta de Mateo, no sincroniza y no guarda nada en el navegador.
 import { $, escapar, esTactil, desdeBase64url, descargar, fechaArchivo, nombreArchivo } from "./estado.js";
-import { aplicarApariencia } from "./apariencia.js";
+import { aplicarApariencia } from "./estilos-app.js";
 import { EXPERIMENTOS, parametrosDe } from "./experimentos/index.js";
 import { desdeDiseno } from "./experimentos/propio.js";
 import { correr, pedirPantallaCompleta } from "./correr.js";
@@ -68,7 +68,7 @@ export function iniciarParticipante() {
         </div>
       </div>
       <p class="ayuda">Tus respuestas no se envían a ningún lado: al final descargas un archivo y se lo mandas a quien te invitó.</p>
-      <button type="submit" class="boton primario boton-grande">Empezar</button>
+      <button type="submit" class="boton mv-presiona primario boton-grande">Empezar</button>
     </form>
   </div>`;
   $("#modo-respuesta").addEventListener("click", (e) => {
@@ -85,7 +85,7 @@ export function iniciarParticipante() {
     try {
       sesion = await correr(exp, params, { participante: codigo, botones });
     } catch (err) {
-      caja.innerHTML = `<div class="tarjeta participar"><h1>Algo falló</h1><p>${escapar(err.message || err)}</p><p><a class="boton" href="">Volver a empezar</a></p></div>`;
+      caja.innerHTML = `<div class="tarjeta participar"><h1>Algo falló</h1><p>${escapar(err.message || err)}</p><p><a class="boton mv-presiona" href="">Volver a empezar</a></p></div>`;
       return;
     }
     if (!sesion) { iniciarParticipante(); return; }
@@ -94,8 +94,8 @@ export function iniciarParticipante() {
       <h1>¡Gracias!</h1>
       <p>Terminaste. Descarga tus datos y envíaselos a quien te invitó.</p>
       <div class="botones-fila">
-        <button class="boton primario boton-grande" id="bajar-csv">Descargar mis datos (CSV)</button>
-        <button class="boton" id="bajar-json">Descargar en JSON</button>
+        <button class="boton mv-presiona primario boton-grande" id="bajar-csv">Descargar mis datos (CSV)</button>
+        <button class="boton mv-presiona" id="bajar-json">Descargar en JSON</button>
       </div>
       <p class="ayuda">Si cierras esta página sin descargar, tus respuestas se pierden.</p>
     </div>`;

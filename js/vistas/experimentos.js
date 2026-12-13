@@ -6,9 +6,9 @@ import { correr, pedirPantallaCompleta } from "../correr.js";
 
 const sesionesDe = (id) => estado.datos.sesiones.filter((s) => s.experimento === id);
 
-function tarjeta(exp) {
+function tarjeta(exp, i = 0) {
   const n = sesionesDe(exp.id).length;
-  return `<a class="tarjeta tarjeta-exp" href="#preparar/${encodeURIComponent(exp.id)}">
+  return `<a class="tarjeta tarjeta-exp mv-entra mv-vivo" style="--i:${i + 1}" href="#preparar/${encodeURIComponent(exp.id)}">
     <span class="exp-area">${escapar(exp.area || "")}</span>
     <h3>${escapar(exp.nombre)}</h3>
     <p>${escapar(exp.descripcion || "")}</p>
@@ -77,9 +77,9 @@ export function pintarPreparar(id) {
         </div>
       </div>
       <div class="botones-fila">
-        <button type="submit" class="boton primario boton-grande">Empezar</button>
-        <button type="button" class="boton" id="boton-compartir">Enlace para participantes</button>
-        ${(exp.parametros || []).length ? `<button type="button" class="boton fantasma" id="boton-restaurar">Volver a los valores de fábrica</button>` : ""}
+        <button type="submit" class="boton mv-presiona primario boton-grande">Empezar</button>
+        <button type="button" class="boton mv-presiona" id="boton-compartir">Enlace para participantes</button>
+        ${(exp.parametros || []).length ? `<button type="button" class="boton mv-presiona fantasma" id="boton-restaurar">Volver a los valores de fábrica</button>` : ""}
       </div>
     </form>
     ${previas.length ? `<p class="ayuda">Llevas ${previas.length} ${previas.length === 1 ? "sesión" : "sesiones"} de esta prueba. <a class="enlace" href="#resultados" data-filtro="${escapar(exp.id)}">Ver resultados</a></p>` : ""}`;

@@ -48,7 +48,10 @@ python python/analizar.py laboratorio-2026-12-12-ensayos.csv --graficos
 
 ```
 index.html            vistas y diálogos
-css/temas.css         colores de los cinco estilos (compartido)
+css/temas.css         colores de los seis estilos, con Sobrio y sus 12 tonos (base común diseno-apps)
+css/fuentes-sobrio.css, css/movimiento.css, js/apariencia.js, js/movimiento.js, fuentes/
+                      base común de diseno-apps (tono, movimiento y efectos): no se editan aquí
+js/estilos-app.js     lista de estilos de esta app y cómo se aplican
 css/base.css          botones, campos, diálogos (como en Notas)
 css/estilos.css       vistas, gráficos y escenario de jsPsych
 css/gatitos.css       capa de Gatitos y Tinta (compartida)

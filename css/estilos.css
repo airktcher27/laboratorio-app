@@ -51,8 +51,13 @@ html { --gato-destacada: url("../img/gatos/bolsa-sticker.webp"); --gato-pie: url
 }
 .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 .rejilla .tarjeta { margin: 0; }
-.tarjeta-exp { display: flex; flex-direction: column; gap: 6px; color: inherit; text-decoration: none; transition: transform 0.12s, border-color 0.12s; }
-a.tarjeta-exp:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--acento) 55%, transparent); }
+.tarjeta-exp { display: flex; flex-direction: column; gap: 6px; color: inherit; text-decoration: none; transition: border-color 0.12s; }
+/* Las tarjetas que se tocan suben con mv-vivo (movimiento.css); aquí solo se suma el borde. */
+a.tarjeta-exp.mv-vivo {
+  transition: translate var(--dur-3) var(--ease-resorte), scale var(--dur-1) var(--ease-salida),
+              box-shadow var(--dur-2) ease, border-color 0.12s;
+}
+a.tarjeta-exp:hover { border-color: color-mix(in srgb, var(--acento) 55%, transparent); }
 .tarjeta-exp h3 { font-family: var(--font-display); font-size: 19px; font-weight: 500; margin: 0; }
 html[data-estilo="panel"] .tarjeta-exp h3 { font-weight: 600; }
 .tarjeta-exp p { margin: 0; color: var(--texto-2); font-size: 14px; flex: 1; }
@@ -246,3 +251,28 @@ body.con-escenario { overflow: hidden; }
   background: var(--gato-pie) no-repeat center / contain; opacity: 0.95;
 }
 html.modo-participante main::after { display: none; }
+
+/* ===== Movimiento (base común "Sobrio + movimiento") ===== */
+/* Histograma: las barras crecen desde abajo (mv-llena crece hacia la derecha por defecto). */
+.grafico rect.mv-llena { transform-box: fill-box; transform-origin: 50% 100%; }
+html.mv-js[data-movimiento="completo"] .grafico rect.mv-llena:not(.mv-visto) { scale: 1 0; }
+/* Check de "Sincronizado" que se dibuja en lugar del punto. */
+.estado-sync .punto:has(.check-sync) { width: 12px; height: 12px; background: none; color: var(--bien); display: inline-grid; }
+.check-sync { width: 12px; height: 12px; display: block; }
+/* El aviso fijo de abajo se centra con transform: mv-aviso solo usa translate y opacity, así que no lo pisa. */
+/* Volver arriba: nunca encima de un experimento ni en el modo participante. */
+body.con-escenario .mv-arriba, html.modo-participante .mv-arriba { display: none; }
+/* Filas de tablas que aparecen al llegar: sin desplazamiento, solo fundido (más estable en tablas). */
+html.mv-js:not([data-movimiento="apagado"]) tr.mv-aparece:not(.mv-visto) { translate: none; }
+
+/* ===== Sobrio: tarjetas de color de la paleta (los otros estilos quedan como estaban) ===== */
+html[data-estilo="sobrio"] .destacada { background: var(--tarjeta-1); color: var(--tinta-tarjeta); }
+html[data-estilo="sobrio"] .intro .boton { background: var(--superficie); color: var(--texto); border-color: var(--borde); }
+html[data-estilo="sobrio"] .destacada-titulo { font-weight: 700; letter-spacing: -0.01em; }
+html[data-estilo="sobrio"] .metrica { background: var(--tarjeta-2); color: var(--tinta-tarjeta); }
+html[data-estilo="sobrio"] .metrica:nth-child(4n + 2) { background: var(--tarjeta-3); }
+html[data-estilo="sobrio"] .metrica:nth-child(4n + 3) { background: var(--tarjeta-4); }
+html[data-estilo="sobrio"] .metrica:nth-child(4n + 4) { background: var(--tarjeta-1); }
+html[data-estilo="sobrio"] .metrica .metrica-nombre { color: var(--tinta-tarjeta-suave); }
+html[data-estilo="sobrio"] .metrica.principal { background: var(--accent-soft); color: var(--texto); }
+html[data-estilo="sobrio"] .metrica.principal .metrica-nombre { color: var(--texto-2); }

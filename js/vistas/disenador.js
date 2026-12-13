@@ -20,21 +20,21 @@ export function pintarDisenador(id) {
   const lista = estado.datos.disenos;
   caja.innerHTML = lista.length ? `<div class="rejilla">${lista.map((d) => {
     const n = (d.bloques || []).reduce((s, b) => s + leerEstimulos(b.estimulos).length * Math.max(1, Number(b.repeticiones) || 1), 0);
-    return `<div class="tarjeta tarjeta-exp">
+    return `<div class="tarjeta tarjeta-exp mv-aparece">
       <span class="exp-area">${(d.bloques || []).length} ${(d.bloques || []).length === 1 ? "bloque" : "bloques"} · ${n} ensayos</span>
       <h3>${escapar(d.nombre)}</h3>
       <p>${escapar(String(d.instrucciones || "").slice(0, 140))}</p>
       <div class="botones-fila">
-        <a class="boton primario" href="#preparar/${encodeURIComponent("propio:" + d.id)}">Correr</a>
-        <a class="boton" href="#disenador/${encodeURIComponent(d.id)}">Editar</a>
-        <button type="button" class="boton" data-compartir="${escapar(d.id)}">Enlace</button>
-        <button type="button" class="boton fantasma" data-duplicar="${escapar(d.id)}">Duplicar</button>
+        <a class="boton mv-presiona primario" href="#preparar/${encodeURIComponent("propio:" + d.id)}">Correr</a>
+        <a class="boton mv-presiona" href="#disenador/${encodeURIComponent(d.id)}">Editar</a>
+        <button type="button" class="boton mv-presiona" data-compartir="${escapar(d.id)}">Enlace</button>
+        <button type="button" class="boton mv-presiona fantasma" data-duplicar="${escapar(d.id)}">Duplicar</button>
       </div>
     </div>`;
   }).join("")}</div>` : `<div class="tarjeta vacio-grande">
     <p>Aquí armas experimentos con tus propios estímulos: palabras, frases o preguntas, con respuesta por teclas, por escala o escrita.</p>
     <p>Por ejemplo, una <b>decisión léxica</b> (¿es una palabra?), un <b>priming</b> semántico o una encuesta de <b>credibilidad de testimonios</b>.</p>
-    <button type="button" class="boton primario" id="crear-ejemplo">Crear un ejemplo de decisión léxica</button></div>`;
+    <button type="button" class="boton mv-presiona primario" id="crear-ejemplo">Crear un ejemplo de decisión léxica</button></div>`;
   caja.onclick = (e) => {
     const c = e.target.closest("[data-compartir]");
     const du = e.target.closest("[data-duplicar]");
@@ -70,9 +70,9 @@ function bloqueHTML(b, i, total) {
     <div class="bloque-cabeza">
       <input type="text" data-campo="nombre" value="${escapar(b.nombre)}" aria-label="Nombre del bloque" class="titulo-bloque" maxlength="80">
       <div class="botones-fila">
-        <button type="button" class="boton fantasma boton-chico" data-mover="-1" ${i === 0 ? "disabled" : ""} aria-label="Subir">↑</button>
-        <button type="button" class="boton fantasma boton-chico" data-mover="1" ${i === total - 1 ? "disabled" : ""} aria-label="Bajar">↓</button>
-        <button type="button" class="boton fantasma boton-chico" data-quitar ${total === 1 ? "disabled" : ""}>Quitar</button>
+        <button type="button" class="boton mv-presiona fantasma boton-chico" data-mover="-1" ${i === 0 ? "disabled" : ""} aria-label="Subir">↑</button>
+        <button type="button" class="boton mv-presiona fantasma boton-chico" data-mover="1" ${i === total - 1 ? "disabled" : ""} aria-label="Bajar">↓</button>
+        <button type="button" class="boton mv-presiona fantasma boton-chico" data-quitar ${total === 1 ? "disabled" : ""}>Quitar</button>
       </div>
     </div>
     <div class="rejilla-campos">
@@ -114,10 +114,10 @@ function pintarEditor(id) {
       <label class="campo"><span>Instrucciones (deja una línea en blanco entre párrafos)</span><textarea name="instrucciones" rows="4">${escapar(d.instrucciones)}</textarea></label>
       <div id="bloques">${d.bloques.map((b, i) => bloqueHTML(b, i, d.bloques.length)).join("")}</div>
       <div class="botones-fila">
-        <button type="button" class="boton" id="agregar-bloque">+ Otro bloque</button>
+        <button type="button" class="boton mv-presiona" id="agregar-bloque">+ Otro bloque</button>
         <div class="espaciador"></div>
-        <a class="boton primario" href="#preparar/${encodeURIComponent("propio:" + d.id)}">Probarlo</a>
-        <button type="button" class="boton peligro" id="borrar-diseno">Borrar diseño</button>
+        <a class="boton mv-presiona primario" href="#preparar/${encodeURIComponent("propio:" + d.id)}">Probarlo</a>
+        <button type="button" class="boton mv-presiona peligro" id="borrar-diseno">Borrar diseño</button>
       </div>
       <p class="ayuda">Se guarda solo. Creado ${escapar(fechaCorta(d.creado || Date.now()))}.</p>
     </form>`;
